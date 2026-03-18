@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BiteRight — Smart Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --warm-white:#FDFAF4; --cream:#F5F0E8; --earth-dark:#2C2416;
+  --earth-mid:#5C4A2A; --earth-light:#8B6E3E; --moss:#4A6741;
+  --moss-light:#6B8F60; --moss-pale:#D6E8D0; --sage:#8FA888;
+  --terra:#C2623A; --terra-light:#E8956A; --terra-pale:#F5D9CC;
+  --gold:#D4A832; --gold-pale:#F5EAC8; --gold-dark:#8B6E1A;
+  --sand:#E8D5B0; --sand-dark:#C4A96A; --border:rgba(92,74,42,0.15);
+  --shadow:0 4px 24px rgba(44,36,22,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--warm-white);color:var(--earth-dark);min-height:100vh;}
+
+/* NAV */
+nav{background:var(--earth-dark);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;gap:.5rem;flex-wrap:wrap;}
+.logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--gold);}
+.logo span{color:var(--terra-light);}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{background:none;border:none;border-radius:99px;padding:6px 18px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--sand);cursor:pointer;transition:all .2s;}
+.nav-tab.active{background:var(--gold);color:var(--earth-dark);font-weight:600;}
+.nav-tab:hover:not(.active){background:rgba(255,255,255,.1);color:#fff;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--earth-dark) 0%,#3D2E1A 60%,#4A3820 100%);padding:60px 2rem 48px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 50%,rgba(212,168,50,.12) 0%,transparent 50%),radial-gradient(circle at 80% 30%,rgba(194,98,58,.15) 0%,transparent 40%);}
+.hero-inner{position:relative;max-width:700px;margin:0 auto;}
+.hero-badge{display:inline-block;background:var(--terra-pale);color:var(--terra);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:5px 16px;border-radius:99px;margin-bottom:20px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.4rem);font-weight:900;color:var(--warm-white);line-height:1.15;margin-bottom:16px;}
+.hero h1 em{color:var(--gold);}
+.hero p{font-size:16px;color:var(--sand);line-height:1.7;max-width:520px;margin:0 auto 32px;}
+.hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;}
+.hero-stat .num{display:block;font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--gold);}
+.hero-stat .lbl{font-size:11px;color:var(--sand);text-transform:uppercase;letter-spacing:1px;}
+
+/* PAGE */
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* LAYOUT */
+.section{max-width:960px;margin:0 auto;padding:40px 20px 60px;}
+.section-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--earth-dark);margin-bottom:4px;}
+.section-sub{font-size:14px;color:var(--earth-light);margin-bottom:28px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+@media(max-width:640px){.two-col{grid-template-columns:1fr;}.hero-stats{gap:24px;}.nav-tabs{gap:2px;}.nav-tab{font-size:12px;padding:5px 10px;}}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:var(--shadow);}
+
+/* BUTTONS */
+.btn-opt{background:var(--cream);border:1.5px solid var(--border);border-radius:99px;padding:5px 14px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--earth-mid);cursor:pointer;transition:all .18s;font-weight:400;}
+.btn-opt:hover{border-color:var(--earth-light);color:var(--earth-mid);}
+.btn-opt.sel{background:var(--earth-dark);border-color:var(--earth-dark);color:var(--gold);font-weight:600;}
+.btn-opt.sel-multi{background:var(--moss);border-color:var(--moss);color:#fff;font-weight:600;}
+.cta-btn{display:block;width:100%;padding:14px;background:var(--terra);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;}
+.cta-btn:hover{background:#a84e2a;transform:translateY(-1px);box-shadow:0 6px 20px rgba(194,98,58,.3);}
+.cta-btn:disabled{background:var(--sand);color:var(--earth-light);cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* FIELD LABEL */
+.field-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--earth-mid);margin-bottom:8px;}
+.btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+
+/* TEXTAREA */
+.text-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--earth-dark);background:var(--cream);resize:vertical;min-height:60px;transition:border-color .2s;outline:none;}
+.text-input:focus{border-color:var(--earth-light);}
+
+/* TAG PILL */
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600;background:var(--terra-pale);color:var(--terra);margin-right:4px;margin-bottom:4px;}
+
+/* INGREDIENT TAG */
+.ing-tag{background:var(--earth-dark);color:var(--gold);border-radius:99px;padding:5px 14px;font-size:13px;display:inline-flex;align-items:center;gap:8px;margin:3px;}
+.ing-tag .rm{cursor:pointer;opacity:.7;font-size:15px;line-height:1;}
+
+/* FOOD CARD */
+.food-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;}
+.food-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(44,36,22,.12);}
+.food-card-header{background:var(--earth-dark);padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.food-icon{width:40px;height:40px;background:var(--gold);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.food-card-header h3{font-family:'Playfair Display',serif;font-size:15px;color:var(--warm-white);font-weight:700;flex:1;}
+.time-badge{background:rgba(255,255,255,.15);color:var(--sand);font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+.food-card-body{padding:14px 18px;}
+.why-box{background:var(--gold-pale);border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:12px;font-size:13px;color:var(--gold-dark);line-height:1.5;}
+.nut-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.nut-item{background:var(--cream);border-radius:8px;padding:8px 10px;text-align:center;}
+.nut-item .nv{font-size:15px;font-weight:700;color:var(--earth-mid);display:block;}
+.nut-item .nl{font-size:10px;color:var(--earth-light);text-transform:uppercase;letter-spacing:.5px;}
+.macro-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;margin-top:12px;gap:2px;}
+.macro-seg{border-radius:99px;}
+.macro-legend{display:flex;gap:14px;margin-top:4px;}
+.macro-legend span{font-size:10px;}
+
+/* RECIPE CARDS */
+.recipe-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s;}
+.recipe-card:hover{border-color:var(--earth-light);transform:translateY(-2px);}
+.recipe-card-header{background:var(--earth-dark);padding:14px 18px;}
+.recipe-card-meta{display:flex;justify-content:space-between;margin-bottom:6px;}
+.recipe-badge{background:rgba(245,230,211,.15);color:var(--sand);padding:2px 10px;border-radius:99px;font-size:11px;}
+.recipe-card-header h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--warm-white);font-weight:700;}
+.recipe-card-body{padding:14px 18px;}
+.recipe-card-foot{display:flex;justify-content:space-between;font-size:11px;color:#aaa;border-top:1px solid var(--cream);padding-top:10px;margin-top:10px;}
+
+/* RECIPE DETAIL */
+.detail-hero{background:linear-gradient(135deg,var(--earth-dark),#3D2E1A);padding:32px 28px;color:var(--warm-white);}
+.detail-tabs{display:flex;border-bottom:1px solid var(--cream);}
+.detail-tab{flex:1;padding:14px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;color:#aaa;border-bottom:3px solid transparent;transition:all .2s;}
+.detail-tab.active{color:var(--earth-dark);border-bottom-color:var(--earth-dark);}
+.ingredients-list li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--cream);font-size:14px;}
+.ingredients-list li:last-child{border-bottom:none;}
+.step-item{display:flex;gap:14px;margin-bottom:18px;}
+.step-num{min-width:28px;height:28px;background:var(--moss);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px;}
+
+/* NUTRITION PANEL */
+.nut-panel{background:var(--earth-dark);border-radius:16px;padding:24px 20px;color:var(--warm-white);}
+.nut-panel-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);margin-bottom:16px;}
+.cal-big{text-align:center;padding:16px;background:rgba(212,168,50,.15);border:1px solid rgba(212,168,50,.3);border-radius:12px;margin-bottom:16px;}
+.cal-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--gold);line-height:1;}
+.cal-lbl{font-size:12px;color:var(--sand);margin-top:4px;}
+.nut-section-lbl{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--sand-dark);margin:12px 0 8px;}
+.nut-row{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:rgba(255,255,255,.06);border-radius:8px;margin-bottom:4px;}
+.nr-name{font-size:13px;color:var(--sand);min-width:120px;}
+.nr-bar-wrap{flex:1;margin:0 12px;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.nr-bar{height:100%;border-radius:99px;transition:width .6s ease;}
+.nr-val{font-size:13px;font-weight:600;color:var(--warm-white);min-width:64px;text-align:right;}
+.insight-box{background:rgba(106,143,96,.2);border:1px solid rgba(106,143,96,.4);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px;color:var(--moss-pale);line-height:1.6;}
+.donut-wrap{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;color:var(--sand);}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* AUTOCOMPLETE */
+.autocomplete{position:absolute;top:100%;left:0;right:52px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:10;margin-top:4px;border:1px solid var(--border);overflow:hidden;display:none;}
+.autocomplete-item{padding:10px 16px;cursor:pointer;font-size:13px;color:var(--earth-dark);border-bottom:1px solid var(--cream);}
+.autocomplete-item:hover{background:var(--cream);}
+.autocomplete-item:last-child{border-bottom:none;}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 20px;color:var(--earth-light);}
+.empty-state .ei{font-size:48px;margin-bottom:16px;opacity:.3;}
+
+/* LOADER */
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;right:2rem;background:var(--earth-dark);color:var(--warm-white);padding:10px 16px;border-radius:10px;font-size:13px;border-left:3px solid var(--gold);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;z-index:999;}
+#toast.show{transform:none;opacity:1;}
+
+/* SUGGESTIONS DROPDOWN (recipe finder) */
+.ing-input-wrap{position:relative;}
+.back-btn{background:none;border:none;color:var(--earth-light);cursor:pointer;font-size:14px;margin-bottom:16px;padding:0;font-family:'DM Sans',sans-serif;}
+.back-btn:hover{color:var(--earth-dark);}
+.tips-box{background:var(--gold-pale);border-radius:12px;padding:16px;margin-top:16px;}
+.tips-box .tl{font-family:'Playfair Display',serif;font-size:15px;color:var(--earth-mid);margin-bottom:8px;font-weight:600;}
+.tips-box p{font-size:12px;color:var(--gold-dark);margin:3px 0;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Bite<span>Right</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('recommender')">Food Recommender</button>
+    <button class="nav-tab" onclick="showTab('recipe')">Recipe Finder</button>
+    <button class="nav-tab" onclick="showTab('calculator')">Nutrition Calculator</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Smart Nutrition System</div>
+    <h1>Eat what your body <em>actually</em> needs</h1>
+    <p>Personalised food recommendations, AI-powered recipes from your ingredients, and full nutritional analysis — all in one place.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="num">3</span><span class="lbl">Smart Tools</span></div>
+      <div class="hero-stat"><span class="num">28+</span><span class="lbl">Foods Tracked</span></div>
+      <div class="hero-stat"><span class="num">12</span><span class="lbl">Nutrients Analysed</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 1: RECOMMENDER ===== -->
+<div id="page-recommender" class="page active">
+  <div class="section">
+    <div class="section-title">Smart Food Recommender</div>
+    <div class="section-sub">Tell us how you're feeling and we'll suggest the best foods for you right now.</div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px;">
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Your Mood</div>
+          <div class="btn-group" id="g-mood">
+            <button class="btn-opt" onclick="pickSingle('mood','tired',this)">Tired</button>
+            <button class="btn-opt" onclick="pickSingle('mood','stressed',this)">Stressed</button>
+            <button class="btn-opt" onclick="pickSingle('mood','low',this)">Low Mood</button>
+            <button class="btn-opt" onclick="pickSingle('mood','normal',this)">Normal</button>
+            <button class="btn-opt" onclick="pickSingle('mood','energetic',this)">Energetic</button>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Craving</div>
+          <div class="btn-group" id="g-craving">
+            <button class="btn-opt" onclick="pickSingle('craving','sweet',this)">Sweet</button>
+            <button class="btn-opt" onclick="pickSingle('craving','salty',this)">Salty</button>
+            <button class="btn-opt" onclick="pickSingle('craving','spicy',this)">Spicy</button>
+            <button class="btn-opt" onclick="pickSingle('craving','fresh',this)">Light / Fresh</button>
+            <button class="btn-opt" onclick="pickSingle('craving','none',this)">No Preference</button>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Time Available</div>
+          <div class="btn-group" id="g-time">
+            <button class="btn-opt" onclick="pickSingle('time','5',this)">&lt; 5 min</button>
+            <button class="btn-opt" onclick="pickSingle('time','15',this)">5–15 min</button>
+            <button class="btn-opt" onclick="pickSingle('time','30',this)">15–30 min</button>
+            <button class="btn-opt" onclick="pickSingle('time','60',this)">30+ min</button>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Energy Level</div>
+          <div class="btn-group" id="g-energy">
+            <button class="btn-opt" onclick="pickSingle('energy','low',this)">Low</button>
+            <button class="btn-opt" onclick="pickSingle('energy','medium',this)">Medium</button>
+            <button class="btn-opt" onclick="pickSingle('energy','high',this)">High</button>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Goal</div>
+          <div class="btn-group" id="g-goal">
+            <button class="btn-opt" onclick="pickSingle('goal','energy',this)">Boost Energy</button>
+            <button class="btn-opt" onclick="pickSingle('goal','focus',this)">Improve Focus</button>
+            <button class="btn-opt" onclick="pickSingle('goal','comfort',this)">Comfort</button>
+            <button class="btn-opt" onclick="pickSingle('goal','healthy',this)">Healthy Eating</button>
+          </div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div class="field-label">Nutrient Deficiency <span style="text-transform:none;font-weight:400;color:var(--earth-light)">(select all)</span></div>
+          <div class="btn-group" id="g-def">
+            <button class="btn-opt" onclick="toggleMulti('deficiency','iron',this)">Iron</button>
+            <button class="btn-opt" onclick="toggleMulti('deficiency','vitd',this)">Vitamin D</button>
+            <button class="btn-opt" onclick="toggleMulti('deficiency','b12',this)">B12</button>
+            <button class="btn-opt" onclick="toggleMulti('deficiency','protein',this)">Protein</button>
+            <button class="btn-opt" onclick="toggleMulti('deficiency','calcium',this)">Calcium</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="field-label">Ingredients You Have <span style="text-transform:none;font-weight:400;color:var(--earth-light)">(optional)</span></div>
+        <textarea class="text-input" id="rec-ingredients" placeholder="e.g. eggs, spinach, bread, yoghurt…"></textarea>
+      </div>
+      <button class="cta-btn" onclick="getRecommendations()">Find My Perfect Food →</button>
+    </div>
+    <div id="rec-results" style="margin-top:32px;"></div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: RECIPE FINDER ===== -->
+<div id="page-recipe" class="page">
+  <div class="section">
+    <div class="section-title">AI Recipe Finder</div>
+    <div class="section-sub">Enter what's in your kitchen and our AI will build you a recipe around it.</div>
+    <div id="recipe-input-section">
+      <div class="card">
+        <div style="margin-bottom:14px;">
+          <div class="field-label">Your Ingredients</div>
+          <div class="ing-input-wrap">
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="ing-input" class="text-input" style="min-height:0;padding:12px 14px;flex:1;" placeholder="Type an ingredient and press Enter…" oninput="onIngInput()" onkeydown="if(event.key==='Enter')addIngredient()"/>
+              <button onclick="addIngredient()" style="background:var(--earth-dark);color:var(--gold);border:none;border-radius:10px;padding:0 18px;font-size:22px;cursor:pointer;">+</button>
+            </div>
+            <div class="autocomplete" id="ing-autocomplete"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="field-label">Quick Add</div>
+          <div class="btn-group" id="quick-add-btns"></div>
+        </div>
+        <div id="ing-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;min-height:0;"></div>
+        <div class="two-col" style="margin-bottom:16px;">
+          <div>
+            <div class="field-label">Cuisine Style</div>
+            <div class="btn-group" id="g-cuisine">
+              <button class="btn-opt sel" onclick="pickSingle('cuisine','any',this)">Any</button>
+              <button class="btn-opt" onclick="pickSingle('cuisine','indian',this)">Indian</button>
+              <button class="btn-opt" onclick="pickSingle('cuisine','western',this)">Western</button>
+              <button class="btn-opt" onclick="pickSingle('cuisine','mediterranean',this)">Mediterranean</button>
+              <button class="btn-opt" onclick="pickSingle('cuisine','asian',this)">Asian</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Meal Type</div>
+            <div class="btn-group" id="g-mealtype">
+              <button class="btn-opt sel" onclick="pickSingle('mealtype','any',this)">Any</button>
+              <button class="btn-opt" onclick="pickSingle('mealtype','breakfast',this)">Breakfast</button>
+              <button class="btn-opt" onclick="pickSingle('mealtype','lunch',this)">Lunch</button>
+              <button class="btn-opt" onclick="pickSingle('mealtype','dinner',this)">Dinner</button>
+              <button class="btn-opt" onclick="pickSingle('mealtype','snack',this)">Snack</button>
+            </div>
+          </div>
+        </div>
+        <button class="cta-btn" id="find-recipes-btn" onclick="findRecipes()" disabled>Add at least 2 ingredients</button>
+      </div>
+      <div id="recipe-cards" style="margin-top:32px;"></div>
+    </div>
+    <div id="recipe-detail-section" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: CALCULATOR ===== -->
+<div id="page-calculator" class="page">
+  <div class="section">
+    <div class="section-title">Nutrition Calculator</div>
+    <div class="section-sub">Enter ingredients with quantities for a full macro and micronutrient breakdown.</div>
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="field-label">Ingredients + Quantities</div>
+          <textarea class="text-input" id="calc-input" style="min-height:140px;margin-bottom:14px;" placeholder="e.g.&#10;2 eggs&#10;1 cup milk&#10;50g spinach&#10;30g cheddar"></textarea>
+          <button class="cta-btn" onclick="calculateNutrition()">Calculate Nutrition →</button>
+        </div>
+        <div class="card">
+          <div class="field-label">Quick Add</div>
+          <div class="btn-group" id="quick-calc-btns"></div>
+        </div>
+      </div>
+      <div id="calc-results">
+        <div class="empty-state">
+          <div class="ei">⚗️</div>
+          <p>Enter your ingredients and hit calculate to see the full nutritional breakdown.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+const state = {
+  mood:'', craving:'', time:'', energy:'', goal:'', deficiency:[],
+  cuisine:'any', mealtype:'any',
+  recipeIngredients: []
+};
+
+function pickSingle(key, val, btn) {
+  state[key] = val;
+  const grpId = btn.closest('.btn-group').id;
+  document.querySelectorAll('#'+grpId+' .btn-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function toggleMulti(key, val, btn) {
+  btn.classList.toggle('sel-multi');
+  btn.classList.toggle('sel');
+  if (!state[key]) state[key] = [];
+  const i = state[key].indexOf(val);
+  if (i>=0) state[key].splice(i,1); else state[key].push(val);
+}
+
+// ══════════════════════════════════════
+// FOOD DATABASE
+// ══════════════════════════════════════
+const FOODS = {
+  banana:       {name:"Banana",           icon:"🍌",cal:89, prot:1.1,carb:23, fat:0.3,sat:0.1,iron:0.3,calcium:5,  vitd:0,   b12:0,  fiber:2.6,sugar:12, sodium:1,  time:1 },
+  egg:          {name:"Egg",              icon:"🥚",cal:70, prot:6,  carb:0.6,fat:5,  sat:1.6,iron:1,  calcium:28, vitd:41,  b12:0.6,fiber:0,  sugar:0.6,sodium:71, time:5 },
+  spinach:      {name:"Spinach",          icon:"🥬",cal:23, prot:2.9,carb:3.6,fat:0.4,sat:0,  iron:2.7,calcium:99, vitd:0,   b12:0,  fiber:2.2,sugar:0.4,sodium:79, time:3 },
+  milk:         {name:"Milk",             icon:"🥛",cal:149,prot:8,  carb:12, fat:8,  sat:5,  iron:0.1,calcium:276,vitd:3.2, b12:1.1,fiber:0,  sugar:12, sodium:105,time:1 },
+  oats:         {name:"Oats",             icon:"🌾",cal:150,prot:5,  carb:27, fat:2.5,sat:0.5,iron:2,  calcium:20, vitd:0,   b12:0,  fiber:4,  sugar:1,  sodium:2,  time:5 },
+  chicken:      {name:"Chicken",          icon:"🍗",cal:165,prot:31, carb:0,  fat:3.6,sat:1,  iron:0.9,calcium:15, vitd:0.1, b12:0.3,fiber:0,  sugar:0,  sodium:74, time:20},
+  lentils:      {name:"Lentils",          icon:"🫘",cal:115,prot:9,  carb:20, fat:0.4,sat:0,  iron:3.3,calcium:19, vitd:0,   b12:0,  fiber:7.8,sugar:1.8,sodium:2,  time:25},
+  yoghurt:      {name:"Greek Yoghurt",    icon:"🍶",cal:100,prot:17, carb:6,  fat:0.7,sat:0.4,iron:0.1,calcium:190,vitd:0,   b12:1.3,fiber:0,  sugar:6,  sodium:56, time:1 },
+  nuts:         {name:"Mixed Nuts",       icon:"🥜",cal:173,prot:5,  carb:6,  fat:15, sat:2,  iron:0.9,calcium:28, vitd:0,   b12:0,  fiber:2.4,sugar:1.4,sodium:95, time:1 },
+  salmon:       {name:"Salmon",           icon:"🐟",cal:208,prot:20, carb:0,  fat:13, sat:3,  iron:0.8,calcium:9,  vitd:14.4,b12:3.2,fiber:0,  sugar:0,  sodium:59, time:15},
+  bread:        {name:"Wholegrain Bread", icon:"🍞",cal:80, prot:4,  carb:15, fat:1,  sat:0.2,iron:1.4,calcium:24, vitd:0,   b12:0,  fiber:1.9,sugar:1.5,sodium:132,time:1 },
+  apple:        {name:"Apple",            icon:"🍎",cal:95, prot:0.5,carb:25, fat:0.3,sat:0,  iron:0.2,calcium:11, vitd:0,   b12:0,  fiber:4.4,sugar:19, sodium:2,  time:1 },
+  tomato:       {name:"Tomato",           icon:"🍅",cal:22, prot:1.1,carb:4.8,fat:0.2,sat:0,  iron:0.3,calcium:12, vitd:0,   b12:0,  fiber:1.5,sugar:3.2,sodium:6,  time:2 },
+  sweet_potato: {name:"Sweet Potato",     icon:"🍠",cal:130,prot:3,  carb:30, fat:0.1,sat:0,  iron:0.8,calcium:39, vitd:0,   b12:0,  fiber:3.8,sugar:6.5,sodium:41, time:25},
+  dates:        {name:"Dates",            icon:"🫙",cal:70, prot:0.6,carb:18, fat:0.1,sat:0,  iron:0.5,calcium:15, vitd:0,   b12:0,  fiber:1.6,sugar:16, sodium:0.5,time:1 },
+  peanut_butter:{name:"Peanut Butter",    icon:"🥜",cal:190,prot:7,  carb:6,  fat:16, sat:3,  iron:0.6,calcium:17, vitd:0,   b12:0,  fiber:2,  sugar:3,  sodium:147,time:1 },
+  cheese:       {name:"Cheddar",          icon:"🧀",cal:120,prot:7,  carb:0.4,fat:10, sat:6,  iron:0.2,calcium:204,vitd:0.1, b12:0.3,fiber:0,  sugar:0.1,sodium:180,time:1 },
+  avocado:      {name:"Avocado",          icon:"🥑",cal:120,prot:1.5,carb:6,  fat:11, sat:1.5,iron:0.4,calcium:12, vitd:0,   b12:0,  fiber:5,  sugar:0.5,sodium:5,  time:2 },
+  rice:         {name:"Rice",             icon:"🍚",cal:130,prot:2.7,carb:28, fat:0.3,sat:0.1,iron:0.2,calcium:10, vitd:0,   b12:0,  fiber:0.4,sugar:0,  sodium:1,  time:20},
+  pasta:        {name:"Pasta",            icon:"🍝",cal:158,prot:5.8,carb:31, fat:0.9,sat:0.2,iron:1.3,calcium:7,  vitd:0,   b12:0,  fiber:1.8,sugar:0.6,sodium:6,  time:15},
+  potato:       {name:"Potato",           icon:"🥔",cal:77, prot:2,  carb:17, fat:0.1,sat:0,  iron:0.6,calcium:9,  vitd:0,   b12:0,  fiber:2.2,sugar:0.8,sodium:6,  time:25},
+  carrot:       {name:"Carrot",           icon:"🥕",cal:41, prot:0.9,carb:10, fat:0.2,sat:0,  iron:0.3,calcium:33, vitd:0,   b12:0,  fiber:2.8,sugar:4.7,sodium:69, time:5 },
+  broccoli:     {name:"Broccoli",         icon:"🥦",cal:34, prot:2.8,carb:7,  fat:0.4,sat:0,  iron:0.7,calcium:47, vitd:0,   b12:0,  fiber:2.6,sugar:1.7,sodium:33, time:10},
+  tofu:         {name:"Tofu",             icon:"🍱",cal:76, prot:8,  carb:1.9,fat:4.8,sat:0.7,iron:1.6,calcium:204,vitd:0,   b12:0,  fiber:0.3,sugar:0.5,sodium:14, time:10},
+  butter:       {name:"Butter",           icon:"🧈",cal:102,prot:0.1,carb:0,  fat:11.5,sat:7.3,iron:0, calcium:3,  vitd:0.1, b12:0,  fiber:0,  sugar:0,  sodium:82, time:1 },
+  olive_oil:    {name:"Olive Oil",        icon:"🫒",cal:119,prot:0,  carb:0,  fat:13.5,sat:1.9,iron:0.1,calcium:0, vitd:0,   b12:0,  fiber:0,  sugar:0,  sodium:0,  time:1 },
+  shrimp:       {name:"Shrimp",           icon:"🍤",cal:99, prot:24, carb:0.2,fat:0.3,sat:0.1,iron:0.5,calcium:70, vitd:0,   b12:1.1,fiber:0,  sugar:0,  sodium:111,time:10},
+  beef:         {name:"Beef",             icon:"🥩",cal:250,prot:26, carb:0,  fat:17, sat:6.8,iron:2.6,calcium:18, vitd:0,   b12:2.6,fiber:0,  sugar:0,  sodium:72, time:20},
+};
+
+const QUICK_RECIPE = ["chicken","eggs","rice","pasta","tomato","spinach","cheese","salmon","mushrooms","potato","garlic","onion"];
+const QUICK_CALC   = ["egg","banana","spinach","yoghurt","oats","chicken","milk","salmon","avocado","lentils","rice","cheese","broccoli","beef"];
+
+// ══════════════════════════════════════
+// RECOMMENDER COMBOS
+// ══════════════════════════════════════
+const COMBOS = [
+  {id:"banana_pb",    name:"Banana + Peanut Butter",    icon:"🍌",foods:["banana","peanut_butter"],moods:["tired","low","normal"],cravings:["sweet","none"],goals:["energy","comfort"],deficiencies:["iron"],maxTime:5,  why:"Bananas deliver fast carbohydrates to lift energy quickly. Peanut butter adds healthy fats and protein for sustained fuel — ideal to beat fatigue without a sugar crash.",tags:["Quick","Energy Boost"]},
+  {id:"spinach_egg",  name:"Spinach Omelette",           icon:"🥚",foods:["egg","spinach"],          moods:["tired","stressed","normal"],cravings:["salty","fresh","none"],goals:["focus","healthy","energy"],deficiencies:["iron","b12","protein"],maxTime:15,why:"Eggs are rich in choline which supports brain function. Spinach is one of the best plant-based iron sources, reducing fatigue and improving oxygen delivery.",tags:["High Protein","Iron Rich"]},
+  {id:"yoghurt_nuts", name:"Greek Yoghurt + Mixed Nuts", icon:"🍶",foods:["yoghurt","nuts"],         moods:["normal","stressed","energetic"],cravings:["none","fresh"],goals:["healthy","focus"],deficiencies:["calcium","protein","b12"],maxTime:5,  why:"Greek yoghurt gives 17g protein, calcium and B12. Nuts offer magnesium which helps reduce stress hormones and supports deep sleep.",tags:["High Protein","Calcium","Quick"]},
+  {id:"oats_milk",    name:"Oat Porridge with Milk",     icon:"🌾",foods:["oats","milk"],            moods:["tired","normal","low"],cravings:["sweet","none"],goals:["energy","comfort","healthy"],deficiencies:["calcium","vitd","b12"],maxTime:10,why:"Oats release energy slowly via their low glycaemic index, keeping you full for hours. Milk adds calcium and vitamin D essential for bone health.",tags:["Slow-Release Energy","Filling"]},
+  {id:"salmon_potato",name:"Salmon + Sweet Potato",      icon:"🐟",foods:["salmon","sweet_potato"],  moods:["normal","energetic","stressed"],cravings:["none","salty"],goals:["focus","healthy","energy"],deficiencies:["vitd","b12","protein"],maxTime:30,why:"Salmon is one of the richest sources of vitamin D and B12. Sweet potato provides complex carbs and beta-carotene for immunity and vision.",tags:["Vitamin D","Omega-3","B12"]},
+  {id:"lentil_soup",  name:"Lentil Dal",                 icon:"🫘",foods:["lentils","tomato"],       moods:["tired","low","stressed"],cravings:["salty","spicy","none"],goals:["healthy","energy","comfort"],deficiencies:["iron","protein"],maxTime:30,why:"Lentils contain more iron per serving than red meat, plus folate for mood regulation and slow-digesting protein for lasting energy.",tags:["High Iron","High Fiber","Vegan"]},
+  {id:"avocado_toast",name:"Avocado Toast",              icon:"🥑",foods:["avocado","bread"],        moods:["normal","energetic","stressed"],cravings:["salty","fresh","none"],goals:["healthy","focus","comfort"],deficiencies:["iron"],maxTime:10,why:"Avocado provides monounsaturated fats that support brain health. Wholegrain bread adds fibre and B-vitamins for steady energy release.",tags:["Healthy Fats","Brain Food"]},
+  {id:"fruit_yoghurt",name:"Apple + Greek Yoghurt",      icon:"🍎",foods:["apple","yoghurt"],        moods:["normal","energetic","stressed"],cravings:["sweet","fresh"],goals:["healthy","comfort","energy"],deficiencies:["calcium","protein"],maxTime:5,  why:"Apples provide quercetin and fibre for gut health. Yoghurt adds probiotics for digestive wellbeing and calcium for bone strength.",tags:["Quick","Gut Health","Refreshing"]},
+  {id:"dates_nuts",   name:"Dates + Mixed Nuts",         icon:"🫙",foods:["dates","nuts"],           moods:["tired","low"],cravings:["sweet","none"],goals:["energy","comfort"],deficiencies:["iron"],maxTime:5,  why:"Dates are a concentrated source of iron and fast carbohydrates. Combined with nuts, this delivers both immediate and sustained energy when depleted.",tags:["Iron Boost","Natural Sugar","Quick"]},
+  {id:"chicken_salad",name:"Grilled Chicken & Spinach",  icon:"🍗",foods:["chicken","spinach","tomato"],moods:["energetic","normal"],cravings:["fresh","none"],goals:["healthy","focus","energy"],deficiencies:["protein","iron"],maxTime:30,why:"Chicken breast is one of the leanest high-protein foods. Spinach and tomato add iron and vitamin C, which nearly triples iron absorption from plant sources.",tags:["High Protein","Low Fat","Iron"]},
+];
+
+function comboNutrition(combo) {
+  const t={cal:0,prot:0,carb:0,fat:0,sat:0,iron:0,calcium:0,vitd:0,b12:0,fiber:0,sugar:0,sodium:0};
+  combo.foods.forEach(k=>{const f=FOODS[k];if(f)Object.keys(t).forEach(p=>t[p]+=(f[p]||0));});
+  return t;
+}
+
+function scoreCombo(c) {
+  let s=0;
+  if(state.mood&&c.moods?.includes(state.mood)) s+=3;
+  if(state.craving&&c.cravings?.includes(state.craving)) s+=2;
+  if(state.goal&&c.goals?.includes(state.goal)) s+=2;
+  if(state.time){const t=parseInt(state.time);s+=c.maxTime<=t?1:-2;}
+  state.deficiency.forEach(d=>{if(c.deficiencies?.includes(d))s+=2;});
+  const ing=(document.getElementById('rec-ingredients').value||'').toLowerCase();
+  if(ing.trim())c.foods.forEach(fk=>{if(ing.includes(fk.replace('_',' '))||ing.includes((FOODS[fk]?.name||'').toLowerCase().split(' ')[0]))s+=1;});
+  return s;
+}
+
+async function getRecommendations() {
+  const btn=document.querySelector('#page-recommender .cta-btn');
+  btn.disabled=true; btn.innerHTML='<span class="loader"></span>Finding perfect foods…';
+  const scored=COMBOS.map(c=>({c,sc:scoreCombo(c)})).sort((a,b)=>b.sc-a.sc);
+  const top3=scored.slice(0,3).map(s=>s.c);
+  let enhanced=top3;
+  try{
+    const profile=`mood:${state.mood||'unspecified'}, craving:${state.craving||'none'}, energy:${state.energy||'unspecified'}, goal:${state.goal||'unspecified'}, deficiencies:${state.deficiency.join(',')||'none'}, available:${document.getElementById('rec-ingredients').value||'anything'}`;
+    const raw=await callClaude(`You personalise food recommendation explanations. Given a user profile and recommended foods, respond ONLY with a JSON array of 3 objects: [{"id":"combo_id","why":"2-sentence personalised explanation"}]. No markdown.`,`Profile: ${profile}\nRecommended: ${top3.map(c=>`{id:"${c.id}",name:"${c.name}"}`).join(', ')}`);
+    const parsed=JSON.parse(raw);
+    enhanced=top3.map(c=>{const m=parsed.find(e=>e.id===c.id);return m?{...c,why:m.why}:c;});
+  }catch(e){}
+  renderRecommendations(enhanced);
+  btn.disabled=false; btn.innerHTML='Find My Perfect Food →';
+}
+
+function renderRecommendations(combos) {
+  const el=document.getElementById('rec-results');
+  if(!combos.length){el.innerHTML='<div class="empty-state"><div class="ei">🔍</div><p>No matches found. Try adjusting your selections.</p></div>';return;}
+  let html=`<div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--earth-dark);margin-bottom:16px;">Recommended for You</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;">`;
+  combos.forEach(c=>{
+    const n=comboNutrition(c);
+    const tot=n.prot+n.carb+n.fat||1;
+    const pP=Math.round(n.prot/tot*100),cP=Math.round(n.carb/tot*100),fP=100-pP-cP;
+    const tags=(c.tags||[]).map(t=>`<span class="pill">${t}</span>`).join('');
+    html+=`<div class="food-card">
+      <div class="food-card-header">
+        <div class="food-icon">${c.icon}</div>
+        <h3>${c.name}</h3>
+        <span class="time-badge">${c.maxTime<=5?'< 5 min':c.maxTime+' min'}</span>
+      </div>
+      <div class="food-card-body">
+        <div style="margin-bottom:10px;">${tags}</div>
+        <div class="why-box">${c.why}</div>
+        <div class="nut-grid">
+          <div class="nut-item"><span class="nv">${Math.round(n.cal)}</span><span class="nl">kcal</span></div>
+          <div class="nut-item"><span class="nv">${n.prot.toFixed(1)}g</span><span class="nl">Protein</span></div>
+          <div class="nut-item"><span class="nv">${n.carb.toFixed(1)}g</span><span class="nl">Carbs</span></div>
+          <div class="nut-item"><span class="nv">${n.fat.toFixed(1)}g</span><span class="nl">Fats</span></div>
+          <div class="nut-item"><span class="nv">${n.iron.toFixed(1)}mg</span><span class="nl">Iron</span></div>
+          <div class="nut-item"><span class="nv">${Math.round(n.calcium)}mg</span><span class="nl">Calcium</span></div>
+        </div>
+        <div class="macro-bar">
+          <div class="macro-seg" style="flex:${pP};background:var(--moss);"></div>
+          <div class="macro-seg" style="flex:${cP};background:var(--gold);"></div>
+          <div class="macro-seg" style="flex:${fP};background:var(--terra-light);"></div>
+        </div>
+        <div class="macro-legend">
+          <span style="color:var(--moss)">■ Protein ${pP}%</span>
+          <span style="color:var(--gold-dark)">■ Carbs ${cP}%</span>
+          <span style="color:var(--terra)">■ Fats ${fP}%</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  el.innerHTML=html;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ══════════════════════════════════════
+// RECIPE FINDER
+// ══════════════════════════════════════
+function onIngInput(){
+  const val=document.getElementById('ing-input').value.trim().toLowerCase();
+  const ac=document.getElementById('ing-autocomplete');
+  if(val.length<2){ac.style.display='none';return;}
+  const matches=Object.keys(FOODS).filter(k=>(FOODS[k].name.toLowerCase().includes(val)||k.includes(val))&&!state.recipeIngredients.includes(FOODS[k].name.toLowerCase())).slice(0,6);
+  if(!matches.length){ac.style.display='none';return;}
+  ac.innerHTML=matches.map(k=>`<div class="autocomplete-item" onmousedown="addIngredientByKey('${k}')">${FOODS[k].icon} ${FOODS[k].name}</div>`).join('');
+  ac.style.display='block';
+}
+
+function addIngredientByKey(key){
+  const name=FOODS[key].name.toLowerCase();
+  if(!state.recipeIngredients.includes(name)){
+    state.recipeIngredients.push(name);
+    renderIngTags();
+  }
+  document.getElementById('ing-input').value='';
+  document.getElementById('ing-autocomplete').style.display='none';
+}
+
+function addIngredient(){
+  const val=document.getElementById('ing-input').value.trim().toLowerCase();
+  document.getElementById('ing-autocomplete').style.display='none';
+  if(!val)return;
+  if(!state.recipeIngredients.includes(val)){
+    state.recipeIngredients.push(val);
+    renderIngTags();
+  }
+  document.getElementById('ing-input').value='';
+}
+
+function removeIngredient(name){
+  state.recipeIngredients=state.recipeIngredients.filter(i=>i!==name);
+  renderIngTags();
+}
+
+function renderIngTags(){
+  const wrap=document.getElementById('ing-tags');
+  wrap.innerHTML=state.recipeIngredients.map(i=>`<span class="ing-tag">${i} <span class="rm" onclick="removeIngredient('${i}')">×</span></span>`).join('');
+  const btn=document.getElementById('find-recipes-btn');
+  if(state.recipeIngredients.length>=2){btn.disabled=false;btn.textContent=`🍳 Find Recipes with ${state.recipeIngredients.length} ingredients`;}
+  else{btn.disabled=true;btn.textContent='Add at least 2 ingredients';}
+}
+
+async function findRecipes(){
+  const btn=document.getElementById('find-recipes-btn');
+  btn.disabled=true;btn.innerHTML='<span class="loader"></span>Finding recipes…';
+  document.getElementById('recipe-cards').innerHTML='';
+  try{
+    const raw=await callClaude(
+      `You are a culinary expert. Given ingredients and preferences, suggest 4 diverse recipes. Respond ONLY with a JSON array (no markdown): [{"name":"...","cuisine":"...","time":"30 min","difficulty":"Easy","servings":2,"description":"1 sentence","usedIngredients":["..."],"additionalNeeded":["..."],"tags":["vegetarian"]}]`,
+      `Ingredients: ${state.recipeIngredients.join(', ')}. Cuisine: ${state.cuisine}. Meal type: ${state.mealtype}.`
+    );
+    renderRecipeCards(JSON.parse(raw));
+  }catch(e){showToast('Something went wrong. Please try again.');}
+  btn.disabled=false;btn.textContent=`🍳 Find Recipes with ${state.recipeIngredients.length} ingredients`;
+}
+
+function renderRecipeCards(recipes){
+  const el=document.getElementById('recipe-cards');
+  if(!recipes||!recipes.length){el.innerHTML='<div class="empty-state"><div class="ei">🍽️</div><p>No recipes found. Try different ingredients!</p></div>';return;}
+  let html=`<div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--earth-dark);margin-bottom:16px;">Found ${recipes.length} recipes for you</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;">`;
+  recipes.forEach((r,i)=>{
+    const tagsHtml=(r.tags||[]).map(t=>`<span class="pill">${t}</span>`).join('');
+    html+=`<div class="recipe-card" onclick="openRecipeDetail(${i})">
+      <div class="recipe-card-header">
+        <div class="recipe-card-meta">
+          <span class="recipe-badge">${r.cuisine||''}</span>
+          <span style="font-size:11px;color:rgba(255,255,255,.5)">${r.time||''}</span>
+        </div>
+        <h3>${r.name}</h3>
+      </div>
+      <div class="recipe-card-body">
+        <p style="font-size:13px;color:var(--earth-light);margin-bottom:10px;line-height:1.5;">${r.description||''}</p>
+        <div style="margin-bottom:8px;">${tagsHtml}</div>
+        <div class="recipe-card-foot">
+          <span>🔥 ${r.difficulty||''}</span>
+          <span>👥 ${r.servings||''} servings</span>
+          <span>✅ ${(r.usedIngredients||[]).length} matched</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  el.innerHTML=html;
+  window._currentRecipes=recipes;
+}
+
+async function openRecipeDetail(idx){
+  const r=window._currentRecipes[idx];
+  document.getElementById('recipe-input-section').style.display='none';
+  const detailEl=document.getElementById('recipe-detail-section');
+  detailEl.style.display='block';
+  detailEl.innerHTML=`
+    <button class="back-btn" onclick="closeRecipeDetail()">← Back to recipes</button>
+    <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 40px rgba(44,36,22,.1);">
+      <div class="detail-hero">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <span style="background:rgba(245,230,211,.15);color:var(--sand);padding:3px 12px;border-radius:99px;font-size:11px;">${r.cuisine||''}</span>
+          <span style="background:rgba(245,230,211,.15);color:var(--sand);padding:3px 12px;border-radius:99px;font-size:11px;">${r.difficulty||''}</span>
+        </div>
+        <div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:700;margin-bottom:8px;">${r.name}</div>
+        <p style="opacity:.8;font-size:14px;margin-bottom:14px;">${r.description||''}</p>
+        <div style="display:flex;gap:24px;font-size:13px;flex-wrap:wrap;">
+          <span>⏱ ${r.time}</span><span>👥 ${r.servings} servings</span>
+          ${r.additionalNeeded?.length?`<span>🛒 Also need: ${r.additionalNeeded.slice(0,3).join(', ')}</span>`:''}
+        </div>
+      </div>
+      <div class="detail-tabs">
+        <button class="detail-tab active" id="dtab-recipe" onclick="switchDetailTab('recipe')">🍳 Recipe Steps</button>
+        <button class="detail-tab" id="dtab-nutrition" onclick="switchDetailTab('nutrition')">📊 Nutrition Facts</button>
+      </div>
+      <div id="detail-loading" style="padding:60px;text-align:center;color:var(--earth-light);">✨ Crafting your recipe details…</div>
+      <div id="detail-recipe-content" style="display:none;padding:24px;"></div>
+      <div id="detail-nutrition-content" style="display:none;padding:24px;"></div>
+    </div>`;
+
+  const nutritionCtx=Object.entries(FOODS).map(([k,v])=>`${v.name}: ${v.cal} kcal, ${v.prot}g protein, ${v.carb}g carbs, ${v.fat}g fat, ${v.iron}mg iron, ${v.calcium}mg calcium, ${v.fiber}g fiber`).join('\n');
+  try{
+    const raw=await callClaude(
+      `You are a professional chef and nutritionist. Provide full recipe details. Calculate nutrition from:\n${nutritionCtx}\n\nRespond ONLY with JSON (no markdown):\n{"ingredients":[{"name":"...","amount":"200g"}],"steps":[{"step":1,"instruction":"...","time":"5 min"}],"nutrition":{"cal":450,"prot":35,"carb":40,"fat":12,"sat":4,"iron":2,"calcium":80,"vitd":0,"b12":0.3,"fiber":5,"sugar":4,"sodium":300},"tips":["tip1"]}`,
+      `Recipe: "${r.name}" (${r.servings} servings). Uses: ${(r.usedIngredients||[]).join(', ')}. Also needs: ${(r.additionalNeeded||[]).join(', ')}.`
+    );
+    const d=JSON.parse(raw);
+    document.getElementById('detail-loading').style.display='none';
+
+    // Recipe content
+    const ings=d.ingredients?.map(i=>`<li><span>${i.name}</span><span style="color:var(--earth-light);font-weight:500;">${i.amount}</span></li>`).join('')||'';
+    const steps=d.steps?.map((s,i)=>`<div class="step-item"><div class="step-num">${i+1}</div><div><p style="font-size:14px;color:var(--earth-dark);line-height:1.6;margin:2px 0 4px;">${s.instruction}</p>${s.time?`<span style="font-size:11px;color:#aaa;">⏱ ${s.time}</span>`:''}</div></div>`).join('')||'';
+    const tips=d.tips?.length?`<div class="tips-box"><div class="tl">💡 Chef's Tips</div>${d.tips.map(t=>`<p>• ${t}</p>`).join('')}</div>`:'';
+
+    document.getElementById('detail-recipe-content').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:28px;">
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--earth-dark);margin-bottom:14px;">Ingredients</div>
+          <ul class="ingredients-list" style="list-style:none;">${ings}</ul>
+          ${tips}
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--earth-dark);margin-bottom:14px;">Instructions</div>
+          ${steps}
+        </div>
+      </div>`;
+
+    // Nutrition content
+    document.getElementById('detail-nutrition-content').innerHTML=`<div style="max-width:520px;margin:0 auto;">${buildNutPanel(d.nutrition,'Nutrition — '+r.name)}</div>`;
+
+    window._detailData=d;
+  }catch(e){
+    document.getElementById('detail-loading').innerHTML='<p style="color:var(--terra)">Could not load details. Please try again.</p>';
+  }
+}
+
+function switchDetailTab(tab){
+  document.getElementById('dtab-recipe').classList.toggle('active',tab==='recipe');
+  document.getElementById('dtab-nutrition').classList.toggle('active',tab==='nutrition');
+  const rContent=document.getElementById('detail-recipe-content');
+  const nContent=document.getElementById('detail-nutrition-content');
+  if(rContent)rContent.style.display=tab==='recipe'?'block':'none';
+  if(nContent)nContent.style.display=tab==='nutrition'?'block':'none';
+}
+
+function closeRecipeDetail(){
+  document.getElementById('recipe-input-section').style.display='block';
+  document.getElementById('recipe-detail-section').style.display='none';
+  document.getElementById('recipe-detail-section').innerHTML='';
+}
+
+// ══════════════════════════════════════
+// NUTRITION CALCULATOR
+// ══════════════════════════════════════
+const ALIASES = {
+  egg:'egg',eggs:'egg',spinach:'spinach',milk:'milk',oats:'oats',oat:'oats',
+  chicken:'chicken',lentils:'lentils',lentil:'lentils',yoghurt:'yoghurt',yogurt:'yoghurt',
+  nuts:'nuts',nut:'nuts',salmon:'salmon',bread:'bread',apple:'apple',
+  tomato:'tomato',tomatoes:'tomato','sweet potato':'sweet_potato',sweetpotato:'sweet_potato',
+  dates:'dates',date:'dates','peanut butter':'peanut_butter',peanutbutter:'peanut_butter',
+  cheese:'cheese',avocado:'avocado',banana:'banana',bananas:'banana',rice:'rice',
+  pasta:'pasta',potato:'potato',carrot:'carrot',carrots:'carrot',broccoli:'broccoli',
+  tofu:'tofu',butter:'butter',oil:'olive_oil',oliveoil:'olive_oil','olive oil':'olive_oil',
+  shrimp:'shrimp',beef:'beef',
+};
+
+function calculateNutrition(){
+  const raw=document.getElementById('calc-input').value;
+  if(!raw.trim()){showToast('Please enter some ingredients!');return;}
+  const lines=raw.split('\n').filter(l=>l.trim());
+  const t={cal:0,prot:0,carb:0,fat:0,sat:0,iron:0,calcium:0,vitd:0,b12:0,fiber:0,sugar:0,sodium:0};
+  let found=0;
+  lines.forEach(line=>{
+    const lower=line.toLowerCase();
+    const numMatch=lower.match(/(\d+\.?\d*)/);
+    const qty=numMatch?parseFloat(numMatch[1]):1;
+    Object.keys(ALIASES).forEach(alias=>{
+      if(lower.includes(alias)){
+        const f=FOODS[ALIASES[alias]];
+        if(!f)return;
+        const mult=qty>10?qty/100:qty;
+        Object.keys(t).forEach(k=>t[k]+=(f[k]||0)*mult);
+        found++;
+      }
+    });
+  });
+  if(!found){showToast('Could not identify ingredients. Try: eggs, spinach, milk, chicken, lentils…');return;}
+  document.getElementById('calc-results').innerHTML=buildNutPanel(t,'Full Nutrition Report');
+}
+
+// ══════════════════════════════════════
+// NUTRITION PANEL BUILDER
+// ══════════════════════════════════════
+function buildNutPanel(n, title){
+  if(!n)return '';
+  const macro=(n.prot+n.carb+n.fat)||1;
+  const pP=Math.round(n.prot/macro*100),cP=Math.round(n.carb/macro*100),fP=100-pP-cP;
+  const insights=[];
+  if(n.prot>20) insights.push('High in protein — great for muscle repair and satiety');
+  if(n.iron>3)  insights.push('Good source of iron — helps reduce fatigue');
+  if(n.calcium>200) insights.push('Rich in calcium — supports bone health');
+  if(n.fiber>5) insights.push('High in dietary fibre — supports digestive health');
+  if(n.vitd>5)  insights.push('Contains vitamin D — essential for immunity and mood');
+  if(!insights.length) insights.push('A balanced combination of nutrients for daily wellbeing');
+
+  const bw=(v,max)=>Math.min(100,Math.round((v/max)*100));
+  const nr=(name,val,unit,max,col)=>`<div class="nut-row"><span class="nr-name">${name}</span><div class="nr-bar-wrap"><div class="nr-bar" style="width:${bw(val,max)}%;background:${col};"></div></div><span class="nr-val">${typeof val==='number'&&val%1!==0?val.toFixed(1):Math.round(val)} ${unit}</span></div>`;
+
+  const r=14,cx=18,cy=18,circ=2*Math.PI*r;
+  const cols=['#6B8F60','#D4A832','#E8956A'];
+  const vals=[pP,cP,fP];
+  let segs='',dashOffset=circ*0.25;
+  vals.forEach((v,i)=>{const d=circ*v/100;segs+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cols[i]}" stroke-width="5" stroke-dasharray="${d} ${circ-d}" stroke-dashoffset="${dashOffset}"/>`;dashOffset-=d;});
+
+  return `<div class="nut-panel">
+    <div class="nut-panel-title">${title}</div>
+    <div class="cal-big"><div class="cal-num">${Math.round(n.cal)}</div><div class="cal-lbl">Total Calories (kcal)</div></div>
+    <div class="nut-section-lbl">Macronutrients</div>
+    ${nr('Protein',n.prot,'g',60,'#6B8F60')}
+    ${nr('Carbohydrates',n.carb,'g',120,'#D4A832')}
+    ${nr('Fats',n.fat,'g',70,'#E8956A')}
+    ${nr('Saturated Fat',n.sat||0,'g',20,'#C2623A')}
+    ${nr('Dietary Fibre',n.fiber||0,'g',30,'#8FA888')}
+    ${nr('Sugar',n.sugar||0,'g',50,'#C4A96A')}
+    <div class="nut-section-lbl">Micronutrients</div>
+    ${nr('Iron',n.iron||0,'mg',18,'#E8956A')}
+    ${nr('Calcium',n.calcium||0,'mg',1000,'#6B8F60')}
+    ${nr('Vitamin D',n.vitd||0,'μg',20,'#D4A832')}
+    ${nr('Vitamin B12',n.b12||0,'μg',2.4,'#8FA888')}
+    ${nr('Sodium',n.sodium||0,'mg',2300,'#C4A96A')}
+    <div class="donut-wrap">
+      <svg width="100" height="100" viewBox="0 0 36 36">${segs}<circle cx="${cx}" cy="${cy}" r="8" fill="#2C2416"/><text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="4.5" fill="#F5F0E8" font-family="DM Sans,sans-serif">kcal</text></svg>
+      <div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6B8F60;"></div>Protein ${pP}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#D4A832;"></div>Carbs ${cP}%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E8956A;"></div>Fats ${fP}%</div>
+      </div>
+    </div>
+    <div class="insight-box"><strong style="color:var(--moss-pale)">Health Insights:</strong><br>${insights.map(i=>'• '+i).join('<br>')}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// CLAUDE API
+// ══════════════════════════════════════
+async function callClaude(system, userMsg){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1200,
+      system,
+      messages:[{role:'user',content:userMsg}]
+    })
+  });
+  const data=await res.json();
+  return data.content[0].text.replace(/```json|```/g,'').trim();
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+function showTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['recommender','recipe','calculator'][i]===tab);
+  });
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════
+// INIT QUICK BUTTONS
+// ══════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  // Quick add for recipe finder
+  const recipeWrap=document.getElementById('quick-add-btns');
+  QUICK_RECIPE.forEach(name=>{
+    const btn=document.createElement('button');
+    btn.className='btn-opt';btn.textContent=name;
+    btn.onclick=()=>{
+      if(!state.recipeIngredients.includes(name)){state.recipeIngredients.push(name);renderIngTags();}
+    };
+    recipeWrap.appendChild(btn);
+  });
+
+  // Quick add for calculator
+  const calcWrap=document.getElementById('quick-calc-btns');
+  QUICK_CALC.forEach(k=>{
+    const f=FOODS[k];if(!f)return;
+    const btn=document.createElement('button');
+    btn.className='btn-opt';
+    btn.innerHTML=`${f.icon} ${f.name.split(' ')[0]}`;
+    btn.onclick=()=>{
+      const ta=document.getElementById('calc-input');
+      ta.value+=(ta.value?'\n':'')+'1 '+f.name.toLowerCase().split(' ')[0];
+      btn.classList.add('sel');setTimeout(()=>btn.classList.remove('sel'),600);
+    };
+    calcWrap.appendChild(btn);
+  });
+
+  // Close autocomplete on outside click
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.ing-input-wrap'))
+      document.getElementById('ing-autocomplete').style.display='none';
+  });
+});
+</script>
+</body>
+</html>
